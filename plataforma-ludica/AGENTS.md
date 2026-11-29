@@ -48,3 +48,6 @@ Roles: docente y niño. El niño entra con código de clase y avatar, sin correo
 ## Lecciones aprendidas
 
 Cada vez que el agente se equivoque, escriba aquí la regla que evita repetir el error.
+
+- Las dependencias de FastAPI se declaran con `Annotated[Session, Depends(obtener_sesion)]`, porque Ruff rechaza `Depends` como valor por defecto (B008).
+- Las pruebas de aceptación no se modifican; el agente corrige la implementación hasta que el contrato pase.
