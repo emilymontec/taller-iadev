@@ -69,3 +69,44 @@ python -m pytest -v pasa, ruff check . no reporta errores y python -c "import ap
 ```
 
 **Resultado:** se crearon las cinco entidades, app/db.py, el lifespan y specs/plan.md con sus relaciones. Se verificaron las pruebas, Ruff y el SQL de CREATE TABLE Pregunta.
+
+## API de actividades
+
+**Objetivo:** implementar las operaciones para crear, listar, consultar, actualizar y eliminar actividades de Geografía de Colombia con sus preguntas.
+
+**Implementación:** se añadieron esquemas Pydantic con validaciones, servicios de persistencia, rutas etiquetadas como `Actividades` y el registro del router en `app/main.py`. La actualización reemplaza las preguntas y la eliminación borra explícitamente sus preguntas.
+
+**Verificación:** `python -m pytest -v` pasó las 19 pruebas y `ruff check .` terminó sin errores.
+
+## Contenido inicial
+
+**Objetivo:** cargar una clase ficticia, 3 niños con avatares y 3 actividades de 5 preguntas de Geografía de Colombia de forma idempotente.
+
+**Herramienta y modelo:** Copilot.
+
+**Prompt:**
+
+```text
+## Rol
+Actúa como desarrollador backend y diseñador de contenidos educativos para niños de 6 a 10 años.
+
+## Objetivo
+Crear app/datos_iniciales.py y cargar el contenido inicial del curso Geografía de Colombia.
+
+## Contexto
+Lee AGENTS.md, specs/encargo.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/main.py y tests/aceptacion/test_datos_iniciales.py.
+
+## Restricciones
+- Carga una clase con código de 6 caracteres, 3 niños ficticios y 3 actividades de 5 preguntas.
+- Usa opciones de 3 o 4 textos y una única respuesta correcta.
+- Solo carga datos si la tabla Clase está vacía.
+- No modifiques las pruebas.
+
+## Formato de salida
+Primero muestra los títulos y las 15 preguntas con opciones y respuestas correctas; espera aprobación.
+
+## Criterio de éxito
+python -m pytest -v pasa las pruebas de carga inicial y ruff check . no reporta errores.
+```
+
+**Resultado:** se cargaron las actividades Regiones naturales de Colombia, Departamentos y capitales y Comida y cultura. Las 15 preguntas fueron revisadas y las pruebas de carga inicial pasan.
