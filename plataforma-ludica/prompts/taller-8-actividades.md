@@ -1,16 +1,3 @@
-# Taller 8: especificacion, modelo de datos y actividades
-
-Curso: Geografia de Colombia. Mecanica: Misiones e insignias.
-
-## Especificacion
-
-**Objetivo:** redactar `specs/spec.md` con las seis historias del MVP.
-
-**Herramienta y modelo:** Copilot.
-
-**Prompt:**
-
-```text
 ## Rol
 Actua como analista de requisitos de software.
 
@@ -45,6 +32,40 @@ H5. Como niño, quiero completar misiones y ganar insignias, para reconocer el p
 
 ## Criterio de éxito
 Las seis historias tienen al menos dos criterios cada una y ningún criterio usa términos vagos como rapido, facil o adecuado.
+
+## Modelo de datos
+
+**Objetivo:** crear el modelo SQLModel, la conexion con la base de datos y el diagrama entidad-relacion.
+
+**Herramienta y modelo:** Copilot.
+
+**Prompt:**
+
+```text
+## Rol
+Actua como desarrollador backend con experiencia en FastAPI y SQLModel.
+
+## Objetivo
+Crear el modelo de datos del MVP y la conexion con la base de datos:
+1. En app/modelos/__init__.py, los modelos de tabla Clase, Nino, Actividad, Pregunta e Intento.
+2. En app/db.py, el motor, crear_tablas() y obtener_sesion().
+3. En app/main.py, un ciclo de vida que llame a crear_tablas() al iniciar.
+4. En specs/plan.md, el diagrama entidad-relacion en Mermaid.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/plan.md y app/main.py.
+
+## Restricciones
+- Usa exactamente los nombres y campos del contrato.
+- Guarda opciones en una columna JSON.
+- La URL de base de datos se lee de DATABASE_URL, con sqlite:///./plataforma.db como valor predeterminado.
+- No agregues dependencias ni modifiques las pruebas.
+
+## Formato de salida
+Antes de escribir codigo, muestra las rutas completas y espera aprobacion.
+
+## Criterio de éxito
+python -m pytest -v pasa, ruff check . no reporta errores y python -c "import app.main" termina sin errores.
 ```
 
-**Resultado:** se creó la especificación con las seis historias; se confirmó el umbral de 60 % y la permanencia de las insignias para Misiones e insignias.
+**Resultado:** se crearon las cinco entidades, app/db.py, el lifespan y specs/plan.md con sus relaciones. Se verificaron las pruebas, Ruff y el SQL de CREATE TABLE Pregunta.
