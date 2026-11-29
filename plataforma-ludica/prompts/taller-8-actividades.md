@@ -69,3 +69,11 @@ python -m pytest -v pasa, ruff check . no reporta errores y python -c "import ap
 ```
 
 **Resultado:** se crearon las cinco entidades, app/db.py, el lifespan y specs/plan.md con sus relaciones. Se verificaron las pruebas, Ruff y el SQL de CREATE TABLE Pregunta.
+
+## API de actividades
+
+**Objetivo:** implementar las operaciones para crear, listar, consultar, actualizar y eliminar actividades de Geografía de Colombia con sus preguntas.
+
+**Implementación:** se añadieron esquemas Pydantic con validaciones, servicios de persistencia, rutas etiquetadas como `Actividades` y el registro del router en `app/main.py`. La actualización reemplaza las preguntas y la eliminación borra explícitamente sus preguntas.
+
+**Verificación:** `python -m pytest -v` pasó las 19 pruebas y `ruff check .` terminó sin errores.
