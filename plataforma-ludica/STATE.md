@@ -4,23 +4,23 @@ Estado del proyecto. Léalo al iniciar cada sesión de trabajo y actualícelo al
 
 ## Estado actual
 
-Actualizado: 2026-11-10.
+Actualizado: 2026-11-29.
 
-- Prototipo FastAPI funcional como base: la página `/` muestra los datos del curso y la versión; `/salud`, `/api/proyecto` y `GET /api/version` exponen endpoints; FastAPI ofrece `/docs`.
-- La interfaz usa plantillas Jinja2 y archivos estáticos. Incluye manifiesto, instalación como PWA y service worker con caché para uso sin conexión.
-- El proyecto está configurado para Render y tiene una URL pública definida en `app/proyecto.py`; no se verificó el estado del despliegue durante esta actualización.
-- Hay siete pruebas automatizadas en `tests/test_inicio.py` para la página, endpoints, documentación y recursos PWA. La nueva prueba verifica que `GET /api/version` responda `200` y devuelva el valor de `proyecto.VERSION`. No ejecuté la suite al preparar esta actualización documental.
-- La especificación, el plan técnico, las tareas y el flujo de usuario siguen siendo plantillas sin historias ni tareas concretas.
-- La autenticación y los flujos de docente/niño, cursos, misiones e insignias aún no están implementados. Los paquetes de modelos y servicios están reservados para trabajo futuro; no hay persistencia funcional.
+- El MVP de Geografía de Colombia tiene especificación con seis historias y contenido propio para Misiones e Insignias.
+- SQLModel incluye las entidades Clase, Nino, Actividad, Pregunta e Intento, con SQLite en desarrollo y sesiones por petición.
+- Existe el CRUD completo de actividades en `/api/actividades`, con validaciones Pydantic y operaciones de creación, consulta, actualización y eliminación.
+- La carga inicial crea una clase, tres niños ficticios y tres actividades de cinco preguntas cada una, solo si la base no tiene ninguna clase.
+- Las 21 pruebas del proyecto pasan y Ruff no reporta errores.
+- La aplicación está integrada en la rama `actividades`; falta completar el pull request, la fusión en `main`, el despliegue y la etiqueta `taller-8`.
 
 ## Decisiones
 
 | Fecha | Decisión | Motivo |
 | --- | --- | --- |
-| 2026-11-10 | `GET /api/version` devuelve `{"version": proyecto.VERSION}` con un modelo de respuesta Pydantic. | Mantiene la versión vinculada a la fuente definida en `app/proyecto.py`; la prueba comprueba el contrato. |
-| 2026-11-10 | `/salud` devuelve `{"estado": "ok"}`. | La respuesta implementada coincide con el valor verificado por la prueba del endpoint. |
-| — | No hay decisiones de arquitectura registradas en ADR. | `specs/adr/` contiene únicamente la plantilla. |
+| 2026-11-29 | Las rutas reciben peticiones y llaman al servicio; las consultas SQLModel permanecen en `app/servicios/actividades.py`. | Se conserva la separación de responsabilidades definida en AGENTS.md. |
+| 2026-11-29 | La carga inicial es idempotente y depende de que la tabla Clase esté vacía. | Render puede borrar el disco al desplegar y el contenido debe volver a estar disponible sin duplicarse. |
+| 2026-11-29 | Las validaciones reciben esquemas Pydantic separados de los modelos de tabla. | FastAPI puede responder 422 antes de ejecutar la lógica de persistencia. |
 
 ## Siguiente paso
 
-El endpoint de versión ya está implementado. El siguiente paso sigue siendo completar `specs/spec.md` con las historias, criterios de aceptación y alcance del MVP; después desglosarlos en `specs/tasks.md` antes de implementar el primer flujo de usuario.
+Completar la integración del Taller 8: crear y revisar el pull request, esperar el CI verde, fusionar en `main`, verificar el despliegue en Render y crear la etiqueta `taller-8`. El Taller 9 continuará con entrada del niño, pantalla de juego y reglas de la mecánica.
