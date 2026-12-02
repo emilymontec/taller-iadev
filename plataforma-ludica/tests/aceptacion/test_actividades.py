@@ -104,8 +104,5 @@ def test_eliminar_actividad_y_sus_preguntas(cliente, sesion):
     ],
 )
 def test_datos_invalidos_responden_422(cliente, cambio):
-    respuesta = cliente.post(
-        "/api/actividades",
-        json={**actividad_de_ejemplo(), **cambio},
-    )
+    respuesta = cliente.post("/api/actividades", json={**actividad_de_ejemplo(), **cambio})
     assert respuesta.status_code == 422
