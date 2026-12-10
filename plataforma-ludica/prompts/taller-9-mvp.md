@@ -50,3 +50,45 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 Si después de tres intentos no se cumple, detente y explica el problema sin seguir intentando.
 ```
 **Resultado:** Se completó en el primer intento de implementación. Las 31 pruebas quedaron en verde y Ruff no reportó errores. El navegador confirmó la página de elección con los alias y los seis avatares; la entrada abrió la sesión y mostró el resultado esperado `/juego` como Not Found hasta que se construya en la actividad 2.
+
+## Pantalla de juego
+**Objetivo:** Implementar la pantalla de juego, la revisión inmediata de respuestas y el registro de intentos.
+**Herramienta y modelo:** Copilot con el modelo MAI Code 2 Flash.
+**Prompt:**
+```text
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel, Jinja2 y JavaScript.
+
+## Objetivo
+Implementar la pantalla de juego: el niño ve las actividades, responde las preguntas de una actividad, sabe inmediatamente si acertó y registra su intento al terminar.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/paginas.py, app/servicios/actividades.py, app/templates/base.html, app/static/estilos.css, tests/aceptacion/conftest.py y tests/aceptacion/test_juego.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+Contrato:
+- Todas las rutas requieren un niño en la sesión: sin él, la API responde 401 y las páginas redirigen con 303 a /entrar.
+- GET /api/actividades/{id}/jugar: devuelve 200 con {"id", "titulo", "descripcion", "preguntas": [{"id", "enunciado", "opciones"}]}, sin la respuesta correcta, o 404 si la actividad no existe.
+- POST /api/actividades/{id}/respuestas con {"pregunta_id", "respuesta"}: devuelve 200 con {"correcta", "respuesta_correcta"}, o 404 si la pregunta no pertenece a la actividad.
+- POST /api/intentos con {"actividad_id", "aciertos", "total", "duracion_segundos"}: guarda el intento del niño de la sesión y responde 201 con {"id", "actividad_id", "aciertos", "total", "porcentaje", "fecha"}. Responde 422 si los datos no son posibles y 404 si la actividad no existe.
+- GET /juego: página que saluda al niño, muestra su avatar, lista las actividades y ofrece un botón Salir que envía POST /salir y redirige con 303 a /entrar.
+- GET /juego/{id}: página de la actividad que carga app/static/juego.js. El script muestra una pregunta a la vez, envía cada respuesta al servidor y registra el intento al terminar.
+
+## Restricciones
+- La revisión de cada respuesta la hace el servidor: juego.js nunca recibe la respuesta correcta antes de que el niño responda.
+- La lógica va en app/servicios/juego.py y las rutas API van en app/rutas/juego.py con tags=["Juego"] y nino_actual.
+- La fecha del intento se guarda en hora de Colombia, sin zona horaria, con ahora_colombia() en app/servicios/fechas.py usando timezone(timedelta(hours=-5)).
+- En el modelo Intento, el campo fecha se declara con sa_column=Column(DateTime).
+- Las validaciones del intento se declaran en un esquema Pydantic.
+- Las plantillas se llaman app/templates/juego.html y app/templates/jugar.html.
+- No modifiques ningún archivo de tests/ ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan completo con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+En la carga inicial propia, «¿Qué región tiene el desierto de La Guajira?» tiene como respuesta correcta «Caribe». POST /api/actividades/1/respuestas con {"pregunta_id": 1, "respuesta": "Pacífica"} responde {"correcta": false, "respuesta_correcta": "Caribe"}.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_juego.py, y ruff check . no reporta errores.
+```
+**Resultado:** Las 46 pruebas quedaron en verde y Ruff pasó sin errores. El navegador mostró el saludo, las tres actividades separadas, la retroalimentación inmediata y confirmó que GET /api/actividades/1/jugar entrega las preguntas sin respuesta_correcta.

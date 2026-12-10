@@ -8,7 +8,9 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
+from app.modelos import Actividad, Nino
 from app.rutas.dependencias import SesionDep
+from app.servicios import juego as servicio_juego
 from app.servicios import ninos as servicio_ninos
 from app.servicios.ninos import Avatar
 
@@ -95,6 +97,62 @@ def completar_ingreso(
 
     request.session["nino_id"] = nino.id
     return RedirectResponse("/juego", status_code=status.HTTP_303_SEE_OTHER)
+
+
+def _nino_de_sesion(request: Request, sesion: SesionDep) -> Nino | None:
+    nino_id = request.session.get("nino_id")
+    if not isinstance(nino_id, int):
+        return None
+    return sesion.get(Nino, nino_id)
+
+
+@router.get("/juego", response_class=HTMLResponse)
+def pagina_juego(request: Request, sesion: SesionDep) -> Response:
+    nino = _nino_de_sesion(request, sesion)
+    if nino is None:
+        return RedirectResponse("/entrar", status_code=status.HTTP_303_SEE_OTHER)
+
+    return plantillas.TemplateResponse(
+        request,
+        "juego.html",
+        {
+            "nino": nino,
+            "actividades": servicio_juego.listar_actividades(sesion),
+        },
+    )
+
+
+@router.get("/juego/{actividad_id}", response_class=HTMLResponse)
+def pagina_jugar(
+    request: Request,
+    actividad_id: int,
+    sesion: SesionDep,
+) -> Response:
+    nino = _nino_de_sesion(request, sesion)
+    if nino is None:
+        return RedirectResponse("/entrar", status_code=status.HTTP_303_SEE_OTHER)
+
+    actividad = sesion.get(Actividad, actividad_id)
+    if actividad is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Actividad no encontrada",
+        )
+
+    return plantillas.TemplateResponse(
+        request,
+        "jugar.html",
+        {
+            "nino": nino,
+            "actividad": actividad,
+        },
+    )
+
+
+@router.post("/salir")
+def salir(request: Request) -> RedirectResponse:
+    request.session.pop("nino_id", None)
+    return RedirectResponse("/entrar", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/sw.js")
