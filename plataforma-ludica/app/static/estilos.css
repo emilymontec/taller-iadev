@@ -114,6 +114,17 @@ h1 {
 .respuesta-incorrecta, .error-juego { color: #b42318; }
 .error-juego { margin-top: 20px; font-weight: 700; }
 
+.contenedor-reporte { max-width: 720px; }
+.reporte-cabecera { margin-bottom: 24px; }
+.busqueda-reporte { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; margin-bottom: 24px; text-align: left; }
+.busqueda-reporte label { grid-column: 1 / -1; font-weight: 700; color: var(--morado); }
+.busqueda-reporte input { min-width: 0; padding: 12px 14px; font: inherit; border: 3px solid var(--turquesa); border-radius: 12px; }
+.tabla-reporte { overflow-x: auto; margin-bottom: 24px; }
+.tabla-reporte table { width: 100%; border-collapse: collapse; }
+.tabla-reporte th, .tabla-reporte td { padding: 10px 8px; border-bottom: 2px solid #eee8fa; text-align: center; }
+.tabla-reporte th { color: var(--morado); }
+.avatar-reporte { width: 48px; height: 48px; border-radius: 50%; }
+
 @media (max-width: 480px) {
   .juego-cabecera { flex-direction: column; }
   .tarjeta-pregunta { padding: 16px; }
