@@ -1,11 +1,19 @@
 """Carga inicial de datos ficticios del curso."""
 
+import os
+
 from sqlmodel import Session, select
 
-from app.modelos import Actividad, Clase, Mision, Nino, Pregunta
+from app.modelos import Actividad, Clase, Docente, Mision, Nino, Pregunta
+from app.servicios.docentes import crear_docente
 
 
 def cargar_datos_iniciales(sesion: Session) -> None:
+    contrasena = os.getenv("DOCENTE_CONTRASENA")
+    if contrasena:
+        if sesion.exec(select(Docente)).first() is None:
+            crear_docente(sesion, "docente", contrasena)
+
     if sesion.exec(select(Clase)).first() is not None:
         return
 

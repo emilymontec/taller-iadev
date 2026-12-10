@@ -6,6 +6,7 @@ Estado del proyecto. Léalo al iniciar cada sesión de trabajo y actualícelo al
 
 Actualizado: 2026-12-10.
 
+- El ingreso del docente usa usuario y contraseña, con hash PBKDF2-SHA256 y protección de creación, actualización y eliminación de actividades.
 - El MVP de Geografía de Colombia tiene especificación con seis historias y contenido propio para Misiones e Insignias.
 - SQLModel incluye las entidades Clase, Nino, Actividad, Pregunta e Intento, con SQLite en desarrollo y sesiones por petición.
 - Existe el CRUD completo de actividades en `/api/actividades`, con validaciones Pydantic y operaciones de creación, consulta, actualización y eliminación.
