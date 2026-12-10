@@ -7,6 +7,7 @@ from sqlmodel import Session
 
 from app.db import obtener_sesion
 from app.esquemas.actividades import ActividadEntrada, ActividadRespuesta
+from app.rutas.dependencias import DocenteActualDep
 from app.servicios import actividades as servicio_actividades
 
 router = APIRouter(tags=["Actividades"])
@@ -27,6 +28,7 @@ def listar_actividades(
 def crear_actividad(
     datos: ActividadEntrada,
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    _docente: DocenteActualDep,
 ) -> ActividadRespuesta:
     return servicio_actividades.crear_actividad(sesion, datos)
 
@@ -56,6 +58,7 @@ def actualizar_actividad(
     actividad_id: int,
     datos: ActividadEntrada,
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    _docente: DocenteActualDep,
 ) -> ActividadRespuesta:
     actividad = servicio_actividades.actualizar_actividad(
         sesion, actividad_id, datos
@@ -75,6 +78,7 @@ def actualizar_actividad(
 def eliminar_actividad(
     actividad_id: int,
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    _docente: DocenteActualDep,
 ) -> Response:
     eliminada = servicio_actividades.eliminar_actividad(sesion, actividad_id)
     if not eliminada:
