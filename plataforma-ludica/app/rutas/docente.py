@@ -8,8 +8,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
+from app.modelos import Docente
 from app.rutas.dependencias import DocenteActualDep, SesionDep
 from app.servicios.docentes import autenticar
+from app.servicios.reporte import consultar_reporte
 
 router = APIRouter(tags=["Docente"])
 
@@ -86,10 +88,43 @@ def ingresar_docente_pagina(
 @router.get("/docente/reporte", response_class=HTMLResponse)
 def reporte_docente(
     request: Request,
-    _docente: DocenteActualDep,
-) -> HTMLResponse:
+    sesion: SesionDep,
+) -> Response:
+    docente_id = request.session.get("docente_id")
+    if not isinstance(docente_id, int):
+        return RedirectResponse(
+            "/docente/ingreso",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+    if sesion.get(Docente, docente_id) is None:
+        request.session.pop("docente_id", None)
+        return RedirectResponse(
+            "/docente/ingreso",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+
+    alias = request.query_params.get("alias")
+    filas = consultar_reporte(sesion, alias)
     return plantillas.TemplateResponse(
         request,
-        "reporte_docente.html",
-        {},
+        "reporte.html",
+        {"filas": filas, "alias": alias or ""},
     )
+
+
+@router.post("/docente/salir")
+def salir_docente(request: Request) -> RedirectResponse:
+    request.session.pop("docente_id", None)
+    return RedirectResponse(
+        "/docente/ingreso",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+@router.get("/api/reporte")
+def reporte_api(
+    _docente: DocenteActualDep,
+    sesion: SesionDep,
+    alias: str | None = None,
+) -> list[dict]:
+    return consultar_reporte(sesion, alias)

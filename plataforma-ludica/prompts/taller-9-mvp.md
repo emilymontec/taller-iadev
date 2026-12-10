@@ -132,3 +132,43 @@ Contrato:
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_mecanica_misiones.py, y ruff check . no reporta errores.
 ```
 **Resultado:** Las 7 pruebas de mecánica quedaron verdes. Las 53 pruebas totales pasan y Ruff no reporta errores. El navegador confirmó `/juego` con «Exploradores de Colombia», progreso `0 de 3`, insignia pendiente y las tres actividades; `/api/progreso` devolvió `completadas: 0`, `total: 3` e `insignia: false` para el niño autenticado.
+
+## Reporte de progreso
+**Objetivo:** Implementar el reporte de progreso para el docente por cada niño, con intentos, actividades completadas, tiempo jugado y filtro por alias.
+**Herramienta y modelo:** Copilot con el modelo MAI Code 2 Flash.
+**Prompt:**
+```text
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Implementar el reporte de progreso para el docente: por cada niño, cuántos intentos hizo, cuántas actividades distintas completó y cuánto tiempo jugó, con un filtro por alias.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/docente.py, app/rutas/paginas.py, app/templates/base.html, app/static/estilos.css, tests/aceptacion/conftest.py y tests/aceptacion/test_reporte.py. Las pruebas son el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+Contrato:
+- GET /api/reporte devuelve 200 con una fila por niño, ordenada por alias, con nino_id, alias, avatar, intentos, actividades_completadas y tiempo_juego_segundos.
+- actividades_completadas cuenta las actividades distintas con al menos un intento del niño.
+- tiempo_juego_segundos suma duracion_segundos de todos sus intentos.
+- El parámetro opcional alias filtra sin distinguir mayúsculas de minúsculas.
+- Responde 401 sin docente en la sesión.
+- GET /docente/reporte muestra la tabla, el tiempo en minutos con un decimal, el buscador y el botón Salir.
+- Sin docente en la sesión, la página redirige con 303 a /docente/ingreso.
+
+## Restricciones
+- La consulta va en app/servicios/reporte.py.
+- GET /api/reporte va en app/rutas/docente.py con docente_actual.
+- La página usa app/templates/reporte.html, extiende base.html y reutiliza estilos.css.
+- No modifiques ningún archivo de tests ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan completo con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Si Colibrí hizo 3 intentos de 60, 40 y 50 segundos en 2 actividades distintas, su fila incluye intentos: 3, actividades_completadas: 2 y tiempo_juego_segundos: 150, y la página muestra 2.5 minutos. GET /api/reporte?alias=tort devuelve solo la fila de Tortuga.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de test_reporte.py, y ruff check . no reporta errores.
+```
+**Resultado:** Las cinco pruebas de reporte quedaron verdes junto con el resto del proyecto, y Ruff pasó sin errores. En el navegador se verificaron las sesiones separadas del niño y el docente y la tabla `/docente/reporte` con los datos de progreso.
