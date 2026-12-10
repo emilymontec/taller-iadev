@@ -12,6 +12,7 @@ if (contenedorJuego) {
   let indicePregunta = 0;
   let aciertos = 0;
   let inicioPartida = Date.now();
+  let insigniasIniciales = null;
 
   function mostrarError(mensaje) {
     errorJuego.textContent = mensaje;
@@ -35,6 +36,23 @@ if (contenedorJuego) {
       boton.textContent = opcion;
       boton.addEventListener("click", () => enviarRespuesta(pregunta, opcion));
       opciones.appendChild(boton);
+    }
+  }
+
+  async function cargarInsigniasIniciales() {
+    try {
+      const respuesta = await fetch("/api/progreso");
+      if (!respuesta.ok) {
+        throw new Error("No se pudo consultar tu progreso de misiones.");
+      }
+      const datos = await respuesta.json();
+      insigniasIniciales = new Set(
+        datos.misiones
+          .filter((mision) => mision.insignia)
+          .map((mision) => mision.id),
+      );
+    } catch (error) {
+      errorJuego.textContent = error.message;
     }
   }
 
@@ -88,6 +106,27 @@ if (contenedorJuego) {
     enunciado.textContent = `Lograste ${intento.aciertos} de ${intento.total} aciertos`;
     retroalimentacion.textContent = `Tu resultado: ${intento.porcentaje} %.`;
     retroalimentacion.className = "retroalimentacion respuesta-correcta";
+    if (insigniasIniciales === null) {
+      retroalimentacion.textContent +=
+        " No se pudo confirmar si ganaste una insignia; consulta tu progreso en misiones.";
+    } else {
+      try {
+        const respuestaProgreso = await fetch("/api/progreso");
+        if (!respuestaProgreso.ok) {
+          throw new Error("No se pudo consultar el progreso.");
+        }
+        const datosProgreso = await respuestaProgreso.json();
+        const insigniasNuevas = datosProgreso.misiones.filter(
+          (mision) => mision.insignia && !insigniasIniciales.has(mision.id),
+        );
+        if (insigniasNuevas.length > 0) {
+          const nombres = insigniasNuevas.map((mision) => mision.nombre).join(", ");
+          retroalimentacion.textContent += ` ¡Ganaste la insignia de ${nombres}!`;
+        }
+      } catch (error) {
+        retroalimentacion.textContent += ` Tu resultado se guardó, pero ${error.message}`;
+      }
+    }
     opciones.replaceChildren();
     botonSiguiente.hidden = true;
   }
@@ -113,12 +152,13 @@ if (contenedorJuego) {
       }
       return respuesta.json();
     })
-    .then((actividad) => {
+    .then(async (actividad) => {
       preguntas = actividad.preguntas;
       if (preguntas.length === 0) {
         throw new Error("Esta actividad todavía no tiene preguntas.");
       }
       inicioPartida = Date.now();
+      await cargarInsigniasIniciales();
       mostrarPregunta();
     })
     .catch((error) => mostrarError(error.message));

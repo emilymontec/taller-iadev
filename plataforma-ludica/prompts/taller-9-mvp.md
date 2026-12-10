@@ -92,3 +92,43 @@ En la carga inicial propia, «¿Qué región tiene el desierto de La Guajira?» 
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_juego.py, y ruff check . no reporta errores.
 ```
 **Resultado:** Las 46 pruebas quedaron en verde y Ruff pasó sin errores. El navegador mostró el saludo, las tres actividades separadas, la retroalimentación inmediata y confirmó que GET /api/actividades/1/jugar entrega las preguntas sin respuesta_correcta.
+
+## Misiones e insignias
+**Objetivo:** Implementar misiones por niño y otorgar una insignia al completar todas sus actividades.
+**Herramienta y modelo:** Copilot con el modelo MAI Code 2 Flash.
+**Prompt:**
+```text
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Implementar misiones e insignias sin afectar el juego existente.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, app/modelos/__init__.py, app/rutas/dependencias.py, app/rutas/juego.py, app/servicios/juego.py, app/templates/juego.html y tests/aceptacion/test_mecanica_misiones.py.
+
+Las pruebas son el contrato: si el código y la prueba no coinciden, corrige el código.
+
+Contrato:
+- Crear modelos SQLModel para Mision e InsigniaGanada, y relacionar Actividad con una misión mediante mision_id.
+- Una actividad queda completa al registrar un intento con al menos 60 % de aciertos.
+- Una misión está completa solo cuando todas sus actividades tienen al menos un intento completo.
+- Otorgar una insignia una sola vez por niño y misión.
+- El progreso de cada insignia pertenece al niño autenticado y no se comparte entre niños.
+- GET /api/progreso devuelve las misiones, el número de actividades completadas, el total y si el niño tiene insignia.
+- Sin sesión, GET /api/progreso responde 401.
+- POST /api/intentos conserva la fecha local de Colombia y otorga la insignia al completarse la misión.
+- GET /juego muestra el nombre e historia de la misión, el progreso y el estado de la insignia.
+- GET /juego/{id} anuncia una insignia nueva al terminar la actividad, cuando corresponda.
+
+## Restricciones
+- Toda la lógica de progreso e insignias va en app/servicios/mecanica.py.
+- Las rutas API mantienen el prefijo existente y usan nino_actual.
+- Las pruebas de aceptación forman parte del contrato y no se deben modificar.
+- La carga inicial puede crear datos sintéticos suficientes para verificar el mecanismo.
+- Elimina plataforma.db localmente si cambia el esquema y reinicia el servidor para recrear las tablas.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_mecanica_misiones.py, y ruff check . no reporta errores.
+```
+**Resultado:** Las 7 pruebas de mecánica quedaron verdes. Las 53 pruebas totales pasan y Ruff no reporta errores. El navegador confirmó `/juego` con «Exploradores de Colombia», progreso `0 de 3`, insignia pendiente y las tres actividades; `/api/progreso` devolvió `completadas: 0`, `total: 3` e `insignia: false` para el niño autenticado.

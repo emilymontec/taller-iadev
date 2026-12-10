@@ -93,6 +93,12 @@ h1 {
 .juego-cabecera .subtitulo { margin-bottom: 0; }
 .avatar-juego { flex: 0 0 auto; border-radius: 50%; background: #fff; }
 .lista-actividades { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+.tarjeta-mision { margin-bottom: 24px; }
+.mision-cabecera { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 20px; }
+.mision-cabecera h2 { margin: 0 0 8px; color: var(--morado); }
+.mision-cabecera p { margin: 0; }
+.mision-progreso { font-weight: 700; }
+.mision-insignia { margin-bottom: 16px; font-weight: 700; color: #6b5f80; }
 .actividad-enlace { width: 100%; min-width: 0; display: grid; gap: 8px; color: var(--texto); text-align: left; text-decoration: none; overflow-wrap: anywhere; }
 .actividad-enlace strong { color: var(--morado); font-size: 1.15rem; }
 .actividad-numero, .progreso-preguntas { color: #6b5f80; font-size: 0.9rem; font-weight: 700; }

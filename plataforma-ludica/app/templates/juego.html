@@ -4,6 +4,14 @@
 
 {% block contenido %}
 <main class="contenedor contenedor-juego">
+  {% macro tarjeta_actividad(actividad) %}
+  <a class="tarjeta actividad-enlace" href="/juego/{{ actividad.id }}">
+    <span class="actividad-numero">Actividad {{ actividad.orden }}</span>
+    <strong>{{ actividad.titulo }}</strong>
+    <span>{{ actividad.descripcion }}</span>
+  </a>
+  {% endmacro %}
+
   <header class="juego-cabecera">
     <img class="avatar-juego"
          src="/static/avatares/{{ nino.avatar }}.svg"
@@ -16,17 +24,41 @@
     </div>
   </header>
 
-  <section class="lista-actividades" aria-label="Actividades disponibles">
-    {% for actividad in actividades %}
-    <a class="tarjeta actividad-enlace" href="/juego/{{ actividad.id }}">
-      <span class="actividad-numero">Actividad {{ actividad.orden }}</span>
-      <strong>{{ actividad.titulo }}</strong>
-      <span>{{ actividad.descripcion }}</span>
-    </a>
-    {% else %}
-    <p class="tarjeta">Todavía no hay actividades disponibles.</p>
-    {% endfor %}
+  {% for mision in progreso.misiones %}
+  <section class="tarjeta tarjeta-mision" aria-labelledby="mision-{{ mision.id }}">
+    <header class="mision-cabecera">
+      <div>
+        <h2 id="mision-{{ mision.id }}">{{ mision.nombre }}</h2>
+        {% if historias_misiones[mision.id] %}
+        <p>{{ historias_misiones[mision.id] }}</p>
+        {% endif %}
+      </div>
+      <p class="mision-progreso">{{ mision.completadas }} de {{ mision.total }} actividades</p>
+    </header>
+    <p class="mision-insignia" role="status">
+      {% if mision.insignia %}¡Insignia ganada!{% else %}Insignia pendiente{% endif %}
+    </p>
+    <div class="lista-actividades" aria-label="Actividades de {{ mision.nombre }}">
+      {% for actividad in actividades if actividad.mision_id == mision.id %}
+      {{ tarjeta_actividad(actividad) }}
+      {% endfor %}
+    </div>
   </section>
+  {% endfor %}
+
+  {% set otras_actividades = actividades | selectattr("mision_id", "none") | list %}
+  {% if otras_actividades %}
+  <section aria-labelledby="otras-actividades">
+    <h2 id="otras-actividades">Otras actividades</h2>
+    <div class="lista-actividades" aria-label="Otras actividades">
+      {% for actividad in otras_actividades %}
+      {{ tarjeta_actividad(actividad) }}
+      {% endfor %}
+    </div>
+  </section>
+  {% elif not actividades %}
+  <p class="tarjeta">Todavía no hay actividades disponibles.</p>
+  {% endif %}
 
   <form action="/salir" method="post">
     <button class="boton boton-salir" type="submit">Salir</button>

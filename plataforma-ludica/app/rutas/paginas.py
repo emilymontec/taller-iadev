@@ -11,6 +11,7 @@ from app import proyecto
 from app.modelos import Actividad, Nino
 from app.rutas.dependencias import SesionDep
 from app.servicios import juego as servicio_juego
+from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
 from app.servicios.ninos import Avatar
 
@@ -118,6 +119,8 @@ def pagina_juego(request: Request, sesion: SesionDep) -> Response:
         {
             "nino": nino,
             "actividades": servicio_juego.listar_actividades(sesion),
+            "historias_misiones": servicio_mecanica.historias_misiones(sesion),
+            "progreso": servicio_mecanica.progreso(sesion, nino.id),
         },
     )
 

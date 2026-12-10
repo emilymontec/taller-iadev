@@ -24,6 +24,7 @@ def listar_actividades(sesion: Session) -> list[ActividadResumen]:
             titulo=actividad.titulo,
             descripcion=actividad.descripcion,
             orden=actividad.orden,
+            mision_id=actividad.mision_id,
         )
         for actividad in actividades
     ]

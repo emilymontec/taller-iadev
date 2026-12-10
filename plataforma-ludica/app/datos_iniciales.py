@@ -2,7 +2,7 @@
 
 from sqlmodel import Session, select
 
-from app.modelos import Actividad, Clase, Nino, Pregunta
+from app.modelos import Actividad, Clase, Mision, Nino, Pregunta
 
 
 def cargar_datos_iniciales(sesion: Session) -> None:
@@ -11,6 +11,13 @@ def cargar_datos_iniciales(sesion: Session) -> None:
 
     clase = Clase(nombre="Clase muestra", codigo="GEO123")
     sesion.add(clase)
+    sesion.flush()
+
+    mision = Mision(
+        nombre="Exploradores de Colombia",
+        historia="Recorre las regiones, capitales y tradiciones de nuestro país.",
+    )
+    sesion.add(mision)
     sesion.flush()
 
     for alias, avatar in (
@@ -112,7 +119,12 @@ def cargar_datos_iniciales(sesion: Session) -> None:
     )
 
     for titulo, descripcion, orden, preguntas in actividades:
-        actividad = Actividad(titulo=titulo, descripcion=descripcion, orden=orden)
+        actividad = Actividad(
+            titulo=titulo,
+            descripcion=descripcion,
+            orden=orden,
+            mision_id=mision.id,
+        )
         sesion.add(actividad)
         sesion.flush()
         for enunciado, opciones, respuesta in preguntas:
