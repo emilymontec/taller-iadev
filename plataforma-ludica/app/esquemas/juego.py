@@ -24,6 +24,7 @@ class ActividadResumen(BaseModel):
     titulo: str
     descripcion: str
     orden: int
+    mision_id: int | None
 
 
 class RespuestaPreguntaEntrada(BaseModel):

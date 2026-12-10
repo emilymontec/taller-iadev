@@ -12,9 +12,13 @@ Actualizado: 2026-12-10.
 - La carga inicial crea una clase, tres niños ficticios y tres actividades de cinco preguntas cada una, solo si la base no tiene ninguna clase.
 - El ingreso del niño lista alias por código de clase, guarda uno de los seis avatares permitidos y mantiene `nino_id` en una sesión Starlette.
 - La entrada web convierte el código a mayúsculas, permite elegir alias y avatar, y redirige al juego; los códigos inexistentes muestran un aviso.
-- La pantalla del niño muestra sus actividades ordenadas y permite jugar una pregunta a la vez con revisión de respuestas en el servidor.
+- SQLModel incluye misiones, insignias ganadas y la relación opcional entre actividad y misión.
+- El progreso de misiones cuenta actividades con un intento de 60 % o más; las insignias se guardan una sola vez por niño y misión.
+- `GET /api/progreso` expone el progreso del niño autenticado y `POST /api/intentos` otorga insignias al guardar el intento.
+- La pantalla del niño agrupa actividades por misión, muestra historias, progreso e insignias y separa las actividades sin misión.
+- La pantalla de actividad anuncia una insignia nueva al terminar, cuando corresponde.
 - Los intentos se registran al finalizar, con duración, porcentaje y fecha local de Colombia.
-- Las 46 pruebas del proyecto pasan y Ruff no reporta errores.
+- Las 53 pruebas del proyecto pasan y Ruff no reporta errores.
 - La aplicación está integrada en la rama `actividades`; falta completar el pull request, la fusión en `main`, el despliegue y la etiqueta `taller-8`.
 
 ## Decisiones
@@ -29,4 +33,4 @@ Actualizado: 2026-12-10.
 
 ## Siguiente paso
 
-Continuar el Taller 9 con las reglas de Misiones e insignias. Completar también la integración pendiente del Taller 8: pull request, CI, fusión en `main`, despliegue en Render y etiqueta `taller-8`.
+Eliminar `plataforma.db` antes de iniciar localmente el servidor para recrear el esquema con las nuevas tablas y columnas. Completar también la integración pendiente del Taller 8: pull request, CI, fusión en `main`, despliegue en Render y etiqueta `taller-8`.

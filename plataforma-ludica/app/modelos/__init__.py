@@ -21,11 +21,24 @@ class Nino(SQLModel, table=True):
     clase_id: int = Field(foreign_key="clase.id")
 
 
+class Mision(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    nombre: str
+    historia: str | None = ""
+
+
+class InsigniaGanada(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    nino_id: int = Field(foreign_key="nino.id")
+    mision_id: int = Field(foreign_key="mision.id")
+
+
 class Actividad(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     titulo: str
     descripcion: str = ""
     orden: int = Field(ge=1)
+    mision_id: int | None = Field(default=None, foreign_key="mision.id")
 
 
 class Pregunta(SQLModel, table=True):
